@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Hunter</title>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    background: url('images/fondo.png') no-repeat center center fixed;
+    background-size: cover;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+#game-container {
+    background-color: rgba(0, 0, 0, 0.7);
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 0 10px #000;
+    display: flex;
+    flex-direction: row; /* Cambiado a fila para barra y canvas */
+    align-items: flex-start;
+}
+
+#barra-vidas {
+    width: 50px;
+    margin-right: 10px;
+}
+
+canvas {
+    display: block;
+    border: 3px solid #fff;
+    border-radius: 8px;
+}
+
+footer {
+    text-align: center;
+    background-color: rgba(0,0,0,0.8);
+    padding: 15px;
+    color: white;
+}
+
+footer input {
+    margin: 5px;
+    padding: 10px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#Pausar { background-color: orange; color: black; }
+#Continuar { background-color: lightgreen; color: black; }
+#Salir { background-color: red; color: white; }
+</style>
+
+<script src="scripts/framework.js"></script>
+<script src="scripts/teclado.js"></script>
+<script src="scripts/mouse.js"></script>
+<script src="scripts/avion.js"></script>
+<script src="scripts/enemigo.js"></script>
+<script src="scripts/bala.js"></script>
+<script src="scripts/puntaje.js"></script>
+<script src="scripts/fondoJuego.js"></script>
+
+</head>
+<body>
+<main>
+    <div id="game-container">
+        <!-- Barra lateral de vidas -->
+        <canvas id="barra-vidas"></canvas>
+
+        <!-- Canvas principal del juego -->
+        <canvas id="miCanvas"></canvas>
+    </div>
+</main>
+
+<footer>
+    <input id="Pausar" type="button" value="Pausar" onclick="framework.togglePause(window.vidas);" />
+    <input id="Continuar" type="button" value="Continuar" onclick="framework.togglePause(window.vidas);" />
+    <input id="Salir" type="button" value="Salir" onclick="window.location.href='inicio.html';" />
+    <div style="margin-top:10px; font-size:14px;">&copy; Todos los derechos reservados Marco Antonio Burgos Chávez</div>
+</footer>
+
+<script>
+window.sonidoActivado = false;
+var juegoIniciado = false;
+var vidas = 3;
+var miniAvion = new Image();
+miniAvion.src = 'images/avionMini.png';
+var miniAvionCargado = false;
+
+miniAvion.onload = function() {
+    miniAvionCargado = true;
+};
+
+// Canvas barra vidas
+var canvasBarra = document.getElementById('barra-vidas');
+var ctxBarra = canvasBarra.getContext('2d');
+
+// Función para dibujar las vidas
+function dibujarVidas() {
+    if (!miniAvionCargado) return;
+    ctxBarra.clearRect(0, 0, canvasBarra.width, canvasBarra.height);
+    var anchoMini = 30;
+    var altoMini = 30;
+    var espacio = 10;
+    for (let i = 0; i < vidas; i++) {
+        ctxBarra.drawImage(miniAvion, 10, 10 + i * (altoMini + espacio), anchoMini, altoMini);
+    }
+}
+
+// Ajuste de tamaños de canvas
+function ajustarCanvas() {
+    var canvasJuego = document.getElementById('miCanvas');
+    canvasJuego.width = window.innerWidth * 0.34; // 70% de ancho disponible
+    canvasJuego.height = window.innerHeight * 0.7; // 70% de alto disponible
+
+    canvasBarra.width = 50;
+    canvasBarra.height = canvasJuego.height;
+
+    // Redibujar vidas
+    dibujarVidas();
+}
+
+window.addEventListener('resize', ajustarCanvas);
+
+// Imágenes
+var spriteSheet = new Image(),
+    fondo = new Image(),
+    fondo2 = new Image(),
+    fondo3 = new Image(),
+    puntos = 0,
+    ultimoPuntaje = localStorage['puntos'] ? parseFloat(localStorage['puntos']) : 0;
+
+// Sonidos
+var sonidoPista = new Audio('sounds/pista.mp3'),
+    sonidoDisparo = new Audio('sounds/disparo.mp3'),
+    sonidoExplosion = new Audio('sounds/explosion.wav');
+
+// Configuración usuario
+const data = JSON.parse(localStorage.getItem("usuario"));
+if (data && data.config) {
+    sonidoPista.volume = (data.config.volumenGeneral ?? 100)/100;
+    sonidoDisparo.volume = (data.config.volumenDisparos ?? 100)/100;
+    sonidoExplosion.volume = (data.config.volumenColisiones ?? 100)/100;
+} else {
+    sonidoPista.volume = 1.0;
+    sonidoDisparo.volume = 1.0;
+    sonidoExplosion.volume = 1.0;
+}
+
+// Función para iniciar el juego
+function iniciarJuego() {
+    if (juegoIniciado) return;
+    juegoIniciado = true;
+
+    window.sonidoActivado = true;
+    sonidoPista.loop = true;
+    sonidoPista.play().catch(()=>{});
+
+    // Ajuste de canvas
+    ajustarCanvas();
+
+    // Avión centrado abajo
+    avion.x = framework.canvas.width / 2 - 25;
+    avion.y = framework.canvas.height - 50;
+    avion.visible = true;
+    framework.objetosDeJuego.push(avion);
+
+    // Enemigos
+    for (var i = 0; i < 10; i++) {
+        var e = Object.create(enemigo);
+        e.x = Math.random() * (framework.canvas.width - e.ancho);
+        e.y = Math.random() * (framework.canvas.height / 2);
+        e.actualizar = e.actualizarNormal;
+        e.dibujar = e.dibujarNormal;
+        framework.objetosDeJuego.push(e);
+    }
+
+    // Balas
+    for (var i = 0; i < 10; i++) {
+        var b = Object.create(bala);
+        framework.objetosDeJuego.push(b);
+    }
+
+    // Puntaje
+    framework.objetosDeJuego.push(puntaje);
+}
+
+// Detectar clic o tecla para iniciar
+document.addEventListener('click', iniciarJuego, { once:true });
+document.addEventListener('keydown', iniciarJuego, { once:true });
+
+// Cuando carga el spriteSheet
+spriteSheet.onload = function() {
+    framework.iniciar();
+
+    // Solo fondo visible hasta interacción
+    framework.objetosDeJuego.push(fondoJuego);
+
+    // Objeto dummy para actualizar la barra de vidas
+    framework.objetosDeJuego.push({
+        dibujar: function(ctx) {
+            dibujarVidas();
+        },
+        actualizar: function() {}
+    });
+
+    // Mouse
+    mouse.iniciar();
+};
+
+// Fuentes de imágenes
+spriteSheet.src = 'images/1942.png';
+fondo.src = 'images/fondo.png';
+fondo2.src = 'images/fondo02.png';
+fondo3.src = 'images/fondo03.png';
+
+// Actualización de botones
+framework.actualizarBotones = function() {
+    document.getElementById("Pausar").style.display = this.pausado ? "none" : "inline-block";
+    document.getElementById("Continuar").style.display = this.pausado ? "inline-block" : "none";
+
+    if(window.vidas <= 0) {
+        document.getElementById("Pausar").style.display = "none";
+        document.getElementById("Continuar").style.display = "none";
+    }
+};
+</script>
+
+</body>
+</html>

@@ -1,0 +1,151 @@
+ <!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Configuración - Space Hunter</title>  
+   <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: black;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .header {
+      background-color: #111;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 20%;
+      background-color: #222;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-sizing: border-box;
+    }
+
+    .sidebar label {
+      margin: 10px 0 5px;
+    }
+
+    .sidebar input[type="range"] {
+      width: 100%;
+    }
+
+    .sidebar button {
+      margin-top: 20px;
+      padding: 10px;
+      width: 100%;
+      background-color: #00aaff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .sidebar button:hover {
+      background-color: #008ecc;
+    }
+
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px;
+      background-color: #000;
+    }
+
+    .content img {
+      max-width: 90%;
+      height: auto;
+      border: 2px solid white;
+      border-radius: 10px;
+    }
+
+    .buttons {
+      margin-top: 10px;
+      display: flex;
+      gap: 20px;
+    }
+
+    .buttons button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      background-color: #00ff88;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .buttons button:hover {
+      background-color: #00cc6f;
+    }
+
+    footer {
+      background-color: #111;
+      text-align: center;
+      padding: 10px;
+      font-size: 0.9rem;
+      color: #ccc;
+    }
+  </style>
+</head>
+<body>
+    <div class="header">
+        <div>Piloto: <span id="nombreJugador">Cargando...</span></div>
+        <div id="fechaHora">--/--/---- --:--</div>
+    </div>
+     <div class="main">
+    <div class="sidebar">
+      <label for="volumenGeneral">Volumen General</label>
+      <input type="range" id="volumenGeneral" min="0" max="100" />
+
+      <label for="volumenDisparos">Volumen Disparos</label>
+      <input type="range" id="volumenDisparos" min="0" max="100" />
+
+      <label for="volumenFondo">Volumen Fondo</label>
+      <input type="range" id="volumenFondo" min="0" max="100" />
+
+      <label for="volumenColisiones">Volumen Colisiones</label>
+      <input type="range" id="volumenColisiones" min="0" max="100" />
+
+      <button onclick="guardarConfiguracion()">Guardar Configuración</button>
+    </div>
+
+    <div class="content">
+      <img id="imagenPortada" src="images/portada.png" alt="Portada del juego" />
+      
+      <div class="buttons">
+        <button onclick="jugar()">Jugar</button>
+        <button onclick="salir()">Salir</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Copyright© Todos los derechos reservados Marco Antonio Burgos Chávez
+  </footer>
+
+    <script src="scripts/config.js"></script>
+</body>
+</html>
+ 
+ 
